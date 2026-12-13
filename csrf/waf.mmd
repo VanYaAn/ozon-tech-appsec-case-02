@@ -1,0 +1,29 @@
+flowchart TD
+    S([Входящий HTTP-запрос]) --> A
+    A["A · Известны маршрут и метод?<br/>Запрос однозначен?"] -->|Нет| XA([Блокировать])
+    A -->|Да| B["B · Метод OPTIONS?"]
+    B -->|Да| C["C · Preflight разрешён<br/>политикой маршрута?"]
+    C -->|Да| PC([Разрешить OPTIONS<br/>Ответ 204 на WAF])
+    C -->|Нет| XC([Блокировать])
+    B -->|Нет| D["D · Проверенный GET или HEAD<br/>без изменения данных?"]
+    D -->|Да| PD([Разрешить])
+    D -->|Нет| E["E · Тело и Content-Type<br/>соответствуют контракту?"]
+    E -->|Нет| XE([Блокировать])
+    E -->|Да| F["F · Выделенный вход<br/>для приложения или сервиса?"]
+    F -->|Да| G["G · Подтверждены клиент<br/>и право на операцию?"]
+    G -->|Да| PG([Разрешить])
+    G -->|"Нет / нет данных"| XG([Блокировать])
+    F -->|Нет| H["H · Есть один точный Origin<br/>в списке для операции?"]
+    H -->|"Нет / нет данных"| XH([Блокировать])
+    H -->|Да| I["I · Sec-Fetch-Site противоречит<br/>ожидаемому контексту?"]
+    I -->|Да| XI([Блокировать])
+    I -->|Нет| PI([Разрешить])
+    classDef check fill:#edf3fb,stroke:#7796bc,color:#132e50,stroke-width:1.2px
+    classDef ok fill:#e0f6ee,stroke:#318268,color:#07543f,stroke-width:1px
+    classDef deny fill:#ffedeb,stroke:#cd6a60,color:#872d27,stroke-width:1px
+    classDef start fill:#142f50,stroke:#142f50,color:#ffffff
+    class S start
+    class A,B,C,D,E,F,G,H,I check
+    class PC,PD,PG,PI ok
+    class XA,XC,XE,XG,XH,XI deny
+    linkStyle default stroke:#546d8a,stroke-width:1.5px
